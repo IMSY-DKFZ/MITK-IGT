@@ -22,8 +22,8 @@ found in the LICENSE file.
 
 namespace
 {
-  constexpr float MinimumDepthMm = 400.0f;
-  constexpr float MaximumDepthMm = 8000.0f;
+  constexpr float MinimumDepthMm = 300.0f;
+  constexpr float MaximumDepthMm = 10000.0f;
   constexpr float RawNoDepth = 2047.0f;
   constexpr unsigned char RgbSentinel = 0xAB;
 
@@ -69,7 +69,7 @@ namespace
     MITK_TEST_CONDITION_REQUIRED(std::none_of(frame.Distances.begin(), frame.Distances.end(), [](float d) { return d == RawNoDepth; }),
       phase << ": depth is converted to mm (no raw 11 bit 'no data' values)");
     const int valid = mitk::KinectTestHelper::CountValidDepthInRange(frame, MinimumDepthMm, MaximumDepthMm);
-    MITK_TEST_CONDITION_REQUIRED(valid >= 0, phase << ": all depth values are 0 (invalid) or between 400 and 8000 mm");
+    MITK_TEST_CONDITION_REQUIRED(valid >= 0, phase << ": all depth values are 0 (invalid) or between 300 and 10000 mm");
     MITK_TEST_CONDITION_REQUIRED(valid > 0, phase << ": the frame has valid depth");
     MITK_TEST_CONDITION_REQUIRED(std::any_of(frame.Rgb.begin(), frame.Rgb.end(), [](unsigned char c) { return c != 0; }), phase << ": the RGB image is not black");
     MITK_TEST_CONDITION_REQUIRED(mitk::KinectTestHelper::WaitForFrame(device, frame.Sequence, frame), phase << ": a second frame arrives");

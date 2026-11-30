@@ -47,49 +47,49 @@ namespace mitk
     \brief opens a connection to the ToF camera
     \throws mitkException In case of no connection, an exception is thrown!
     */
-    virtual bool OnConnectCamera();
+    bool OnConnectCamera() override;
     /*!
     \brief closes the connection to the camera
     */
-    virtual bool DisconnectCamera();
+    bool DisconnectCamera() override;
     /*!
     \brief starts the continuous updating of the camera.
     A separate thread updates the source data, the main thread processes the source data and creates images and coordinates
     \throws mitkException In case of no connection, an exception is thrown!
     */
-    virtual void StartCamera();
+    void StartCamera() override;
     /*!
     \brief stops the continuous updating of the camera
     */
-    virtual void StopCamera();
+    void StopCamera() override;
     /*!
     \brief updates the camera for image acquisition
     \throws mitkException In case of no connection, an exception is thrown!
     */
-    virtual void UpdateCamera();
+    void UpdateCamera() override;
     /*!
     \brief returns whether the camera is currently active or not
     */
-    virtual bool IsCameraActive();
+    bool IsCameraActive() override;
     /*!
     \brief gets the amplitude data from the ToF camera as the strength of the active illumination of every pixel. Caution! The user is responsible for allocating and deleting the images.
     These values can be used to determine the quality of the distance values. The higher the amplitude value, the higher the accuracy of the according distance value
     \param imageSequence the actually captured image sequence number
     \param amplitudeArray contains the returned amplitude data as an array.
     */
-    virtual void GetAmplitudes(float* amplitudeArray, int& imageSequence);
+    void GetAmplitudes(float* amplitudeArray, int& imageSequence) override;
     /*!
     \brief gets the intensity data from the ToF camera as a greyscale image. Caution! The user is responsible for allocating and deleting the images.
     \param intensityArray contains the returned intensities data as an array.
     \param imageSequence the actually captured image sequence number
     */
-    virtual void GetIntensities(float* intensityArray, int& imageSequence);
+    void GetIntensities(float* intensityArray, int& imageSequence) override;
     /*!
     \brief gets the distance data from the ToF camera measuring the distance between the camera and the different object points in millimeters. Caution! The user is responsible for allocating and deleting the images.
     \param distanceArray contains the returned distances data as an array.
     \param imageSequence the actually captured image sequence number
     */
-    virtual void GetDistances(float* distanceArray, int& imageSequence);
+    void GetDistances(float* distanceArray, int& imageSequence) override;
     /*!
     \brief gets the 3 images (distance, amplitude, intensity) from the ToF camera. Caution! The user is responsible for allocating and deleting the images.
     \param distanceArray contains the returned distance data as an array.
@@ -100,8 +100,8 @@ namespace mitk
     \param capturedImageSequence the actually captured image sequence number.
     \param rgbDataArray
     */
-    virtual void GetAllImages(float* distanceArray, float* amplitudeArray, float* intensityArray, char* sourceDataArray,
-                              int requiredImageSequence, int& capturedImageSequence, unsigned char* rgbDataArray=nullptr);
+    void GetAllImages(float* distanceArray, float* amplitudeArray, float* intensityArray, char* sourceDataArray,
+                      int requiredImageSequence, int& capturedImageSequence, unsigned char* rgbDataArray=nullptr) override;
     /*!
     \brief returns the corresponding camera controller
     */
@@ -110,15 +110,15 @@ namespace mitk
     /*!
     \brief set a BaseProperty
     */
-    virtual void SetProperty( const char *propertyKey, BaseProperty* propertyValue );
+    void SetProperty( const char *propertyKey, BaseProperty* propertyValue ) override;
     /*!
     \brief returns the width of the RGB image
     */
-    int GetRGBCaptureWidth();
+    int GetRGBCaptureWidth() override;
     /*!
     \brief returns the height of the RGB image
     */
-    int GetRGBCaptureHeight();
+    int GetRGBCaptureHeight() override;
 
   protected:
 

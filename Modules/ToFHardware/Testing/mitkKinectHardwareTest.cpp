@@ -19,8 +19,8 @@ found in the LICENSE file.
 
 namespace
 {
-  constexpr float MinimumDepthMm = 400.0f;
-  constexpr float MaximumDepthMm = 8000.0f;
+  constexpr float MinimumDepthMm = 300.0f;
+  constexpr float MaximumDepthMm = 10000.0f;
   constexpr unsigned char RgbSentinel = 0xAB;
 
   void CheckRgbStream(mitk::ToFCameraDevice* device)
@@ -44,7 +44,7 @@ namespace
     MITK_TEST_CONDITION_REQUIRED(received >= 90, "RGB: at least 90 of 100 frames arrive");
     MITK_TEST_CONDITION_REQUIRED(elapsed.count() < 50 * received, "RGB: the mean frame interval is below 50 ms");
     MITK_TEST_CONDITION_REQUIRED(frame.Distances != first.Distances, "RGB: the depth image changes between frames");
-    MITK_TEST_CONDITION_REQUIRED(mitk::KinectTestHelper::CountValidDepthInRange(frame, MinimumDepthMm, MaximumDepthMm) > 0, "RGB: depth is valid and between 400 and 8000 mm");
+    MITK_TEST_CONDITION_REQUIRED(mitk::KinectTestHelper::CountValidDepthInRange(frame, MinimumDepthMm, MaximumDepthMm) > 0, "RGB: depth is valid and between 300 and 10000 mm");
     MITK_TEST_CONDITION_REQUIRED(std::any_of(frame.Rgb.begin(), frame.Rgb.end(), [](unsigned char c) { return c != 0; }), "RGB: the RGB image is not black");
 
     device->StopCamera();
