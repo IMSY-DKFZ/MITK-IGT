@@ -46,8 +46,12 @@ opened". Install libusbK with <a href="https://zadig.akeo.ie">Zadig</a>:
 <ol>
   <li>Connect the Kinect and close MITK.</li>
   <li>In Zadig, select <i>Options - List All Devices</i>.</li>
-  <li>Select <b>Xbox NUI Camera</b>. Motor and audio are not used by MITK and can stay unchanged.</li>
-  <li>Select <b>libusbK</b> as target driver and click <i>Replace Driver</i>.</li>
+  <li>Select the camera: <b>Xbox NUI Camera</b> on a Kinect for Xbox 360, <b>Microsoft Kinect
+  Camera</b> on a Kinect for Windows.</li>
+  <li>Select <b>libusbK</b> as target driver and click <i>Replace Driver</i>. WinUSB does not work.</li>
+  <li>On a Kinect for Windows or a Kinect for Xbox 360 model 1473, repeat this for the audio device
+  (<b>Microsoft Kinect Audio</b> or <b>Xbox NUI Audio</b>). libfreenect sets the LED through it to
+  keep the camera alive; without it, the camera resets after about 10 seconds of streaming.</li>
 </ol>
 
 The camera can then no longer be used by applications based on the Microsoft Kinect SDK. To revert,
@@ -87,7 +91,9 @@ The tests are part of <tt>MitkToFHardwareTestDriver</tt> and are built when
   to that folder and <tt>MITK_KINECT_FAKENECT_LIBRARY</tt> to the fakenect library
   (<tt>&lt;libfreenect-install&gt;/lib/fakenect/fakenect.dll</tt> on Windows). Without them, or for a
   recording without <tt>device.json</tt>, ctest reports the test as skipped. fakenect cannot play
-  IR, so the IR mode is covered by the hardware test only.</li>
+  IR, so the IR mode is covered by the hardware test only. <tt>fakenect-record</tt> also opens the
+  motor, which fails on a Kinect for Windows; record with a Kinect for Xbox 360, or change
+  <tt>fakenect/record.c</tt> to select only <tt>FREENECT_DEVICE_CAMERA</tt>.</li>
 </ul>
 
 */
