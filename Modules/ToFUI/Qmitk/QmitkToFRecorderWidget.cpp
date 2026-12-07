@@ -197,6 +197,19 @@ void QmitkToFRecorderWidget::OnStartRecorder()
       std::string baseFilename = itksys::SystemTools::GetFilenameWithoutLastExtension( imageFileName.toStdString() );
       std::string extension = itksys::SystemTools::GetFilenameLastExtension( imageFileName.toStdString() );
 
+      // The typed file name decides the format; the filter only applies when
+      // no extension was typed.
+      if (extension.empty())
+      {
+        extension = selectedFilter.compare("Text (*.csv)") == 0 ? ".csv" : ".nrrd";
+      }
+      if (extension != ".csv" && extension != ".nrrd")
+      {
+        QMessageBox::warning(nullptr, "Unsupported file format!", "Please specify one of the supported file formats *.nrrd, *.csv!");
+        this->OnRecordingStopped();
+        return;
+      }
+
       int integrationTime = this->m_ToFImageGrabber->GetIntegrationTime();
       int modulationFreq = this->m_ToFImageGrabber->GetModulationFrequency();
 
@@ -226,19 +239,7 @@ void QmitkToFRecorderWidget::OnStartRecorder()
         integrationTimeStr.toStdString(), numOfFramesStr.toStdString(), extension, "_RGBImage");
       MITK_INFO << "Save intensity data to: " << rgbImageFileName;
 
-      if (selectedFilter.compare("Text (*.csv)") == 0)
-      {
-        this->m_ToFImageRecorder->SetFileFormat(".csv");
-      }
-      else if (selectedFilter.compare("NRRD Images (*.nrrd)") == 0)
-      {
-        this->m_ToFImageRecorder->SetFileFormat(".nrrd");
-      }
-      else
-      {
-        QMessageBox::warning(nullptr, "Unsupported file format!", "Please specify one of the supported file formats *.nrrd, *.csv!");
-        return;
-      }
+      this->m_ToFImageRecorder->SetFileFormat(extension);
 
       numOfFrames = m_Controls->m_NumOfFramesSpinBox->value();
       this->m_ToFImageRecorder->SetDistanceImageFileName(distImageFileName);
