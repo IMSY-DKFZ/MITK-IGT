@@ -327,6 +327,9 @@ QString QmitkToFRecorderWidget::getSaveFileName(mitk::ToFImageWriter::ToFImageTy
   checkBoxGroup->addWidget(rawDataCheckBox);
 
   QFileDialog* fileDialog = new QFileDialog(parent, caption, dir, filter);
+  // Native dialogs have no layout, so the image type and data checkboxes
+  // added below would silently be missing.
+  fileDialog->setOption(QFileDialog::DontUseNativeDialog);
 
   QLayout* layout = fileDialog->layout();
   QGridLayout* gridbox = qobject_cast<QGridLayout*>(layout);
