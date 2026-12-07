@@ -19,6 +19,8 @@ found in the LICENSE file.
 #include <mitkToFConfig.h>
 #include <mitkIOUtil.h>
 
+#include <itksys/SystemTools.hxx>
+
 class mitkToFImageRecorderTestSuite : public mitk::TestFixture
 {
 
@@ -27,6 +29,8 @@ class mitkToFImageRecorderTestSuite : public mitk::TestFixture
 //  MITK_TEST(StartRecording_ValidDepthImage_WritesImageToFile);
 //  MITK_TEST(StartRecording_ValidAmplitudeImage_WritesImageToFile);
 //  MITK_TEST(StartRecording_ValidIntensityImage_WritesImageToFile);
+  MITK_TEST(StartRecording_CalledTwice_RecordsBothTimes);
+  MITK_TEST(Destructor_DuringRecording_DoesNotTerminate);
   CPPUNIT_TEST_SUITE_END();
 
 private:
@@ -149,6 +153,26 @@ public:
     {
       MITK_ERROR<<"File: "<< m_IntensityImageName << " not successfully deleted!";
     }
+  }
+
+  void StartRecording_CalledTwice_RecordsBothTimes()
+  {
+    m_ToFImageRecorder->SetDistanceImageFileName(m_DistanceImageName);
+    m_ToFImageRecorder->StartRecording();
+    m_ToFImageRecorder->StartRecording();
+    m_ToFImageRecorder->WaitForThreadBeingTerminated();
+
+    CPPUNIT_ASSERT_MESSAGE("Second recording should write the distance image.",
+      itksys::SystemTools::FileExists(m_DistanceImageName));
+    remove(m_DistanceImageName.c_str());
+  }
+
+  void Destructor_DuringRecording_DoesNotTerminate()
+  {
+    m_ToFImageRecorder->SetDistanceImageFileName(m_DistanceImageName);
+    m_ToFImageRecorder->StartRecording();
+    m_ToFImageRecorder = nullptr;
+    remove(m_DistanceImageName.c_str());
   }
 };
 

@@ -52,6 +52,9 @@ ToFImageRecorder::ToFImageRecorder()
 
 ToFImageRecorder::~ToFImageRecorder()
 {
+  this->StopRecording();
+  this->WaitForThreadBeingTerminated();
+
   delete[] m_DistanceArray;
   delete[] m_AmplitudeArray;
   delete[] m_IntensityArray;
@@ -75,6 +78,13 @@ void ToFImageRecorder::StartRecording()
     throw std::invalid_argument("ToFCameraDevice is nullptr.");
     return;
   }
+
+  // The thread of a previous recording stays joinable after it finished.
+  // Assigning a new thread to a joinable std::thread calls std::terminate,
+  // and the old thread still uses m_ToFImageWriter until it returns.
+  this->StopRecording();
+  this->WaitForThreadBeingTerminated();
+
   if (this->m_FileFormat.compare(".csv") == 0)
   {
     this->m_ToFImageWriter = ToFImageCsvWriter::New();
@@ -139,7 +149,19 @@ void ToFImageRecorder::StartRecording()
   this->m_AbortMutex.lock();
   this->m_Abort = false;
   this->m_AbortMutex.unlock();
-  m_Thread = std::thread(&ToFImageRecorder::RecordData, this);
+  // An exception leaving the thread would call std::terminate. The writer
+  // throws for example when a recording is stopped before its first frame.
+  m_Thread = std::thread([this]()
+  {
+    try
+    {
+      this->RecordData();
+    }
+    catch (const std::exception& e)
+    {
+      MITK_ERROR << "Recording failed: " << e.what();
+    }
+  });
 }
 
 void ToFImageRecorder::WaitForThreadBeingTerminated()
